@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SALSICHA · MOFADO · CARAMELO · CHOCOLATE</title>
+    <style>
+        /* Reset completo */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            background: #1a1a1a;
+            font-family: 'Segoe UI', 'Arial Black', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ── container principal com rolagem ── */
+        .container {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0;
+            margin: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ── cada bloco ocupa 100vh (tela cheia) ── */
+        .section {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-direction: column;
+            background: transparent;
+        }
+
+        /* ── IMAGEM DE FUNDO GLOBAL E ESTÁTICA ── */
+        .bg-fixed-global {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            background-size: cover;
+            background-position: center 35%;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            transition: background-image 0.4s ease-in-out;
+        }
+
+        /* ── palavra com recorte da imagem que rola ── */
+        .word {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 70vh;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-family: 'Segoe UI', 'Arial Black', system-ui, sans-serif;
+            pointer-events: none;
+            text-align: center;
+            line-height: 0.85;
+            letter-spacing: 0.02em;
+
+            /* Alinhamento fixo da imagem no texto */
+            background-size: cover;
+            background-position: center 35%;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+            /* Recorte no texto */
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+            font-size: 0;
+
+            transform: scaleY(1.1);
+            transform-origin: center center;
+        }
+
+        /* ── LEGENDA ── */
+        .legenda {
+            position: relative;
+            z-index: 10;
+            color: #000000;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 400;
+            text-align: center;
+            max-width: 80%;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            margin-top: -4vh;
+            line-height: 1.5;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            pointer-events: none;
+            transition: all 0.3s ease;
+            letter-spacing: 0.01em;
+        }
+
+        .legenda strong {
+            color: #000000;
+            font-weight: 700;
+        }
+
+        /* ── crédito ── */
+        .credit {
+            position: absolute;
+            bottom: 20px;
+            right: 24px;
+            z-index: 20;
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.7);
+            padding: 4px 14px;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+            letter-spacing: 0.03em;
+            pointer-events: none;
+            font-family: 'Segoe UI', sans-serif;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            user-select: none;
+        }
+
+        /* ── indicador de rolagem ── */
+        .scroll-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Segoe UI', sans-serif;
+            pointer-events: none;
+            animation: pulse 2s ease-in-out infinite;
+            letter-spacing: 0.05em;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.4;
+                transform: translateX(-50%) scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) scale(1.05);
+            }
+        }
+
+        /* ── responsivo ── */
+        @media (max-width: 480px) {
+            .legenda {
+                font-size: 0.7rem;
+                max-width: 90%;
+                padding: 6px 12px;
+                margin-top: -2vh;
+            }
+            .credit {
+                bottom: 14px;
+                right: 14px;
+                font-size: 0.55rem;
+                padding: 3px 10px;
+            }
+            .scroll-hint {
+                font-size: 0.6rem;
+                padding: 6px 14px;
+                bottom: 20px;
+            }
+            .word {
+                height: 65vh;
+                transform: scaleY(1.05);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .legenda {
+                font-size: 0.75rem;
+                max-width: 85%;
+            }
+            .word {
+                height: 68vh;
+                transform: scaleY(1.08);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fundo estático fixo na viewport -->
+    <div id="global-bg" class="bg-fixed-global"></div>
+
+    <div class="container">
+
+        <!-- SALSICHA -->
+        <section class="section" id="salsicha">
+            <div class="word" data-text="SALSICHA" data-image="james-watson-2joVhR1OWSc-unsplash.jpg">SALSICHA</div>
+            <div class="legenda">
+                <strong>Salsicha (Standard)</strong><br />
+                Dachshund padrão, corpo longo e pernas curtas.
+                Corajoso, teimoso e leal.
+                Pelagem curta, longa ou de pelo duro.
+            </div>
+            <div class="credit">fotos pessoais</div>
+        </section>
+
+        <!-- MOFADO -->
+        <section class="section" id="mofado">
+            <div class="word" data-text="MOFADO" data-image="melissa-whitecross-2xrJcZKFxBI-unsplash.jpg">MOFADO</div>
+            <div class="legenda">
+                <strong>Mofado (Chocolate)</strong><br />
+                Pelagem marrom-escura, rara e valorizada.
+                Brincalhão, inteligente e adora cavar.
+            </div>
+            <div class="credit">fotos pessoais</div>
+        </section>
+
+        <!-- CARAMELO -->
+        <section class="section" id="caramelo">
+            <div class="word" data-text="CARAMELO" data-image="luc-huyghebaert-ceGfN7p2mNU-unsplash.jpg">CARAMELO</div>
+            <div class="legenda">
+                <strong>Caramelo (Dourado)</strong><br />
+                Pelagem dourada ou avermelhada.
+                Afetuoso, energético e muito apegado ao tutor.
+            </div>
+            <div class="credit">fotos pessoais</div>
+        </section>
+
+        <!-- CHOCOLATE -->
+        <section class="section" id="chocolate">
+            <div class="word" data-text="CHOCOLATE" data-image="christopher-cassidy-E93P467uEME-unsplash.jpg">CHOCOLATE</div>
+            <div class="legenda">
+                <strong>Chocolate (Preto e Castanho)</strong><br />
+                Pelagem preta com marcas castanhas.
+                Determinado, protetor e com latido impressionante.
+            </div>
+            <div class="credit">fotos pessoais</div>
+        </section>
+
+    </div>
+
+    <div class="scroll-hint">⬇ role para baixo ⬇</div>
+
+    <script>
+        const globalBg = document.getElementById('global-bg');
+        const sections = document.querySelectorAll('.section');
+
+        function atualizarImagens() {
+            sections.forEach((section) => {
+                const word = section.querySelector('.word');
+                if (!word) return;
+
+                const imgUrl = word.getAttribute('data-image');
+                if (imgUrl && imgUrl.trim() !== '') {
+                    word.style.backgroundImage = `url('${imgUrl}')`;
+                }
+            });
+            atualizarFundoPorScroll();
+        }
+
+        // Troca o fundo estático conforme a seção visível na tela
+        function atualizarFundoPorScroll() {
+            let currentImg = '';
+            sections.forEach((section) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
+                    const word = section.querySelector('.word');
+                    if (word) {
+                        currentImg = word.getAttribute('data-image');
+                    }
+                }
+            });
+
+            if (currentImg) {
+                globalBg.style.backgroundImage = `url('${currentImg}')`;
+            }
+        }
+
+        function ajustarTamanhoFonte() {
+            const words = document.querySelectorAll('.word');
+
+            words.forEach((word) => {
+                const section = word.closest('.section');
+                if (!section) return;
+
+                const containerWidth = section.clientWidth;
+                const containerHeight = section.clientHeight;
+                const texto = word.getAttribute('data-text') || word.textContent.trim();
+
+                const temp = document.createElement('span');
+                temp.style.position = 'absolute';
+                temp.style.visibility = 'hidden';
+                temp.style.whiteSpace = 'nowrap';
+                temp.style.fontWeight = '900';
+                temp.style.fontFamily = "'Segoe UI', 'Arial Black', system-ui, sans-serif";
+                temp.style.textTransform = 'uppercase';
+                temp.textContent = texto;
+                document.body.appendChild(temp);
+
+                let fontSize = 10;
+                const maxWidth = containerWidth * 0.99;
+                const maxHeight = containerHeight * 0.72;
+
+                while (fontSize < 1000) {
+                    temp.style.fontSize = fontSize + 'px';
+                    if (temp.offsetWidth > maxWidth || temp.offsetHeight > maxHeight) {
+                        fontSize--;
+                        break;
+                    }
+                    fontSize++;
+                }
+
+                document.body.removeChild(temp);
+                word.style.fontSize = fontSize + 'px';
+            });
+        }
+
+        window.addEventListener('load', () => {
+            atualizarImagens();
+            setTimeout(ajustarTamanhoFonte, 100);
+        });
+
+        window.addEventListener('resize', () => {
+            ajustarTamanhoFonte();
+            atualizarFundoPorScroll();
+        });
+
+        window.addEventListener('scroll', () => {
+            atualizarFundoPorScroll();
+        });
+
+        setTimeout(() => {
+            const hint = document.querySelector('.scroll-hint');
+            if (hint) {
+                hint.style.transition = 'opacity 1s ease';
+                hint.style.opacity = '0';
+                setTimeout(() => hint.style.display = 'none', 1000);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
